@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>1-Кезең: Тіркелу</title>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; text-align: center; }
+        header { background: #004a99; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #ffcc00; }
+        .container { max-width: 500px; margin: 20px auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .list-item { background: #eef2f7; border: 2px solid #004a99; margin: 5px; padding: 12px; cursor: grab; border-radius: 8px; font-weight: bold; }
+        .hint-box { font-size: 0.9em; color: #666; background: #fffde7; padding: 10px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #ffe082; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 16px; }
+        button { background: #004a99; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #003366; }
+        .lang-btn { color: white; cursor: pointer; margin-left: 10px; font-size: 14px; text-decoration: underline; }
+        #finalResult { display: none; margin-top: 20px; padding: 15px; border-radius: 10px; border: 2px solid #28a745; background: #e8f5e9; text-align: left; }
+        .next-step-info { color: #155724; font-weight: bold; margin-top: 10px; padding: 10px; border-top: 1px dashed #28a745; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div id="h-title">IT-QUEST: 1-БЕКЕТ</div>
+    <div>
+        <span class="lang-btn" onclick="switchLang('kz')">ҚАЗ</span>
+        <span class="lang-btn" onclick="switchLang('ru')">РУС</span>
+    </div>
+</header>
+
+<div class="container">
+    <input type="text" id="userName" placeholder="Аты-жөніңіз / Ваше имя">
+    <select id="userGrade" onchange="initPuzzle()">
+        <option value="" disabled selected id="sel-grade">Сыныбыңызды таңдаңыз...</option>
+        <option value="5-7">5 - 7 сынып</option>
+        <option value="8-9">8 - 9 сынып</option>
+        <option value="10-11">10 - 11 сынып</option>
+    </select>
+
+    <div id="puzzleArea" style="display:none;">
+        <div class="hint-box" id="hint-text">Қызметтерді құрылғылармен сәйкестендіріңіз:</div>
+        <div style="display: flex; justify-content: space-between;">
+            <div id="static-list" style="width: 45%; text-align: left;"></div>
+            <ul id="sortable-list" style="width: 45%; padding: 0; list-style: none;"></ul>
+        </div>
+        <button onclick="checkPuzzle()" id="btn-check" style="margin-top: 15px;">Тексеру</button>
+    </div>
+
+    <div id="finalResult">
+        <h3 id="res-congrat">Құттықтаймыз!</h3>
+        <p id="res-code-text"></p>
+        <div class="next-step-info" id="res-next-step"></div>
+    </div>
+</div>
+
+<script>
+    let currentLang = 'kz';
+    let sortable;
+
+    const puzzleData = {
+        "5-7": {
+            kz: { desc: ["Мәтін енгізу", "Дыбыс шығару", "Қағазға басу"], terms: ["Пернетақта", "Колонка", "Принтер"] },
+            ru: { desc: ["Ввод текста", "Вывод звука", "Печать на бумагу"], terms: ["Клавиатура", "Колонки", "Принтер"] }
+        },
+        "8-9": {
+            kz: { desc: ["Кескін элементі", "Ақпарат өлшемі", "Сайтты ашу"], terms: ["Пиксель", "Байт", "Браузер"] },
+            ru: { desc: ["Элемент картинки", "Размер информации", "Открыть сайт"], terms: ["Пиксель", "Байт", "Браузер"] }
+        },
+        "10-11": {
+            kz: { desc: ["Деректер қоры", "Стильдер кестесі", "Сайттың қаңқасы"], terms: ["SQL", "CSS", "HTML"] },
+            ru: { desc: ["База данных", "Таблица стилей", "Каркас сайта"], terms: ["SQL", "CSS", "HTML"] }
+        }
+    };
+
+    function switchLang(l) {
+        currentLang = l;
+        document.getElementById('sel-grade').innerText = l === 'kz' ? 'Сыныбыңызды таңдаңыз...' : 'Выберите ваш класс...';
+        document.getElementById('btn-check').innerText = l === 'kz' ? 'Тексеру' : 'Проверить';
+        initPuzzle();
+    }
+
+    function initPuzzle() {
+        const grade = document.getElementById('userGrade').value;
+        if(!grade) return;
+        document.getElementById('puzzleArea').style.display = 'block';
+        
+        const data = puzzleData[grade][currentLang];
+        const staticList = document.getElementById('static-list');
+        const sortList = document.getElementById('sortable-list');
+        
+        staticList.innerHTML = data.desc.map(d => `<div style="height:45px; padding:10px; margin:5px; border:1px dashed #ccc; display:flex; align-items:center; font-size:14px;">${d}</div>`).join('');
+        
+        let shuffled = [...data.terms].sort(() => Math.random() - 0.5);
+        sortList.innerHTML = shuffled.map(t => `<li class="list-item" style="height:45px; display:flex; align-items:center; justify-content:center; font-size:14px;" data-id="${t}">${t}</li>`).join('');
+
+        if(sortable) sortable.destroy();
+        sortable = new Sortable(sortList, { animation: 150 });
+    }
+
+    function checkPuzzle() {
+        const grade = document.getElementById('userGrade').value;
+        const name = document.getElementById('userName').value;
+        if(!name) { alert(currentLang === 'kz' ? "Атыңызды жазыңыз!" : "Введите имя!"); return; }
+
+        const items = Array.from(document.getElementById('sortable-list').children);
+        const userOrder = items.map(item => item.getAttribute('data-id'));
+        const correctOrder = puzzleData[grade][currentLang].terms;
+
+        if(JSON.stringify(userOrder) === JSON.stringify(correctOrder)) {
+            localStorage.setItem('userGrade', grade);
+            localStorage.setItem('userName', name);
+            
+            const code = "PUZZLE-" + grade.replace("-", "");
+            document.getElementById('puzzleArea').style.display = 'none';
+            document.getElementById('finalResult').style.display = 'block';
+            
+            const msgKz = `<strong>КОД: ${code}</strong><br><br>Келесі қадам:<br>Кітапханаға бар, <b>"Цифрлық сауаттылық 1"</b> кітабының ішінен келесі QR-ды ізде. Кітапты <b>Құралай Маукеновнадан</b> сұра!`;
+            const msgRu = `<strong>КОД: ${code}</strong><br><br>Следующий шаг:<br>Иди в библиотеку, найди следующий QR внутри книги <b>"Цифрлық сауаттылық 1"</b>. Книгу спроси у <b>Куралай Маукеновны</b>!`;
+            
+            document.getElementById('res-code-text').innerHTML = currentLang === 'kz' ? "Тапсырма сәтті орындалды!" : "Задание выполнено успешно!";
+            document.getElementById('res-next-step').innerHTML = currentLang === 'kz' ? msgKz : msgRu;
+        } else {
+            alert(currentLang === 'kz' ? "Қате! Сәйкестікті тексеріңіз." : "Ошибка! Проверьте соответствие.");
+        }
+    }
+</script>
+</body>
+</html>
